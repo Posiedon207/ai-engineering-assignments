@@ -1,0 +1,25 @@
+{
+  "name": "ai-engineering-week-1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "01": "node 01-customer-support/server.js",
+    "02": "node 02-interview-evaluator/server.js",
+    "03": "node 03-career-research/server.js",
+    "04": "node 04-university-helpdesk/server.js",
+    "05": "node 05-expense-assistant/server.js",
+    "06": "node 06-shopping-advisor/server.js",
+    "test": "node --test",
+    "evidence": "node evidence.js"
+  },
+  "dependencies": {
+    "@google/genai": "^3.9.0",
+    "@langchain/core": "^1.5.4",
+    "@langchain/google": "^0.2.20",
+    "@langchain/tavily": "^1.2.2",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "langchain": "^1.6.11",
+    "zod": "^4.6.7"
+  }
+}
