@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-export default function Plans({ goals, plans, run }) {
+import AiPlanPreview from "./AiPlanPreview.jsx";
+export default function Plans({ goals, plans, run, reload }) {
   const [goalId, setGoal] = useState(""),
     [title, setTitle] = useState(""),
     [notes, setNotes] = useState(""),
@@ -39,6 +40,7 @@ export default function Plans({ goals, plans, run }) {
   return (
     <>
       <h1>Study plans</h1>
+      <AiPlanPreview goals={goals} onSaved={reload} />
       <section className="panel">
         <h2>{editing ? "Edit plan" : "Create a manual plan"}</h2>
         <form onSubmit={submit}>
@@ -82,22 +84,9 @@ export default function Plans({ goals, plans, run }) {
           </label>
           <div className="actions">
             <button>{editing ? "Save changes" : "Save plan"}</button>
-            {editing ? (
+            {editing && (
               <button type="button" className="secondary" onClick={reset}>
                 Cancel
-              </button>
-            ) : (
-               <button
-                type="button"
-                className="secondary"
-                disabled={!goalId}
-                onClick={() =>
-                  run("/plans/generate", "POST", {
-                    goalId,
-                  })
-                }
-              >
-                ✨ Generate with AI
               </button>
             )}
           </div>

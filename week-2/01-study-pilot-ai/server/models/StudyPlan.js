@@ -8,6 +8,8 @@ const schema = new mongoose.Schema({
   title:{type:String,required:true,trim:true,maxlength:120},
   generatedPlan:{type:String,default:"",maxlength:50000},
   source:{type:String,enum:["manual","ai"],default:"manual"},
+  // Set on AI plans. The unique index stops one preview from being saved twice.
+  previewId:{type:String,index:{unique:true,sparse:true}},
   tasks:[taskSchema]
 },{timestamps:true});
 export default mongoose.model("StudyPlan",schema);

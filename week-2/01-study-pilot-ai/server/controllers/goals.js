@@ -11,7 +11,7 @@ export async function createGoal(req, res) {
   res.status(201).json(await StudyGoal.create(fields(req.body)));
 }
 export async function updateGoal(req, res) {
-  const goal = await StudyGoal.findByIdAndUpdate(req.params.id, fields(req.body), { new: true, runValidators: true });
+  const goal = await StudyGoal.findByIdAndUpdate(req.params.id, fields(req.body), { returnDocument: "after", runValidators: true });
   if (!goal) return res.status(404).json({ error: "Goal not found" });
   res.json(goal);
 }

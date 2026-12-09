@@ -1,32 +1,37 @@
-# StudyPilot AI — Class 3 starter
+# Assignment 01: personalized AI study plan
 
-A single-user classroom MERN study planner. React + Vite, Express, Mongoose and MongoDB Atlas. No AI logic or fake AI responses are implemented.
+This extends the StudyPilot starter from class. The starter's goals, manual plans, dashboard and chat come from the
+[course repository](https://github.com/mrinal1224/L-D-AI-Engineering-2028-A). The preview and confirm workflow, date rules, tests and
+error handling were added for this assignment. They replace the class `POST /api/plans/generate`, which generated and saved in one step.
 
-## Run locally (Node 20+)
-1. In MongoDB Atlas, create a cluster and database user, allow your current IP, and copy the driver connection URI.
-2. In server, copy .env.example to .env and set MONGO_URI with your actual credentials and database name.
-3. Terminal 1: cd server, npm install, npm run dev.
-4. Terminal 2: cd client, npm install, npm run dev.
-5. Open http://localhost:5173. Vite proxies /api to port 5000. If you change ports, update the proxy and CLIENT_ORIGIN.
+## Run it
 
-Never commit .env. No authentication is implemented: run locally with your own database, not as a shared public deployment.
+```bash
+cd server && npm install && cp .env.example .env   # add your Gemini key
+npm run dev                                        # http://localhost:8001
+cd ../client && npm install && npm run dev         # http://localhost:5173
+cd ../server && npm test                           # no key needed
+```
 
-## Working features
-- Dashboard counts, progress and upcoming deadlines
-- Create, edit, complete, reopen and delete study goals
-- Create, read, edit and delete manual plans; mark individual tasks complete
-- Goals with associated plans cannot be deleted until plans are removed
-- Assistant interface with loading and error states
+Add a goal, open **Plans**, choose it under "Generate a plan with AI", then preview, edit and save.
 
 ## API
-GET/POST /api/goals; PATCH/DELETE /api/goals/:id
-GET/POST /api/plans; GET/PATCH/DELETE /api/plans/:id
-POST /api/plans/generate (body: goalId) — intentionally returns 501
-POST /api/ai/chat (body: prompt) — intentionally returns 501
 
-## Live coding boundaries
-server/controllers/ai.js contains the two TODO handlers. Add Gemini and LangChain dependencies, create a reusable LLM service, build prompts, generate a plan and persist it with source ai. Chat should return an object with response text. Plan generation should return the saved plan. The UI is already wired to both endpoints.
-Class 4: conversation memory, context retrieval and tools. Do not add them in Class 3.
+| Request | Body | Success |
+| --- | --- | --- |
+| `POST /api/plans/preview` | `{ goalId }` | 200 `{ goalId, days, availableHours, goalVersion, generatedPlan, previewId }`. Saves nothing. |
+| `POST /api/plans/confirm` | `{ goalId, goalVersion, generatedPlan, previewId? }` | 201 with the saved plan, `source: "ai"` |
 
-## Manual smoke test
-Start both servers; create a goal with two topics, create a manual plan with two tasks, mark one done and refresh; verify progress persists. Edit the goal and plan. Verify deleting a referenced goal returns 409. Delete the plan, then the goal. Verify the two AI buttons show their explicit 501 TODO messages.
+Errors: **400** bad input, past deadline or more than 30 days; **404** unknown goal; **409** goal edited since the preview, or preview
+already saved; **502** model failure or empty answer; **500** database error. The starter's goal and plan routes are unchanged.
+
+## Design notes
+
+- Days are counted in UTC and include both today and the deadline (`server/lib/planDays.js`).
+- Hours, deadline and topics always come from MongoDB. Extra values sent by the client are ignored.
+- `goalVersion` is the goal's `updatedAt`. If it differs at confirmation, the plan was based on old details.
+- Bonus: `previewId` has a unique index, so a double click cannot save a plan twice.
+
+**Model and code:** Gemini writes the plan text. JavaScript decides whether a plan is allowed, how many hours exist and whether the
+preview is stale. A prompt can ask for "at most 1.5 hours a day", but the model may still get it wrong, so the student checks the
+draft and nothing is saved without confirmation. The saved text may have been edited, so it is not proof of what the model wrote.

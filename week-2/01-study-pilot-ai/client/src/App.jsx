@@ -73,7 +73,7 @@ export default function App() {
           <Dashboard goals={goals} plans={plans} navigate={setPage} />
         )}
         {page === "Goals" && <Goals goals={goals} run={run} />}
-        {page === "Plans" && <Plans goals={goals} plans={plans} run={run} />}
+        {page === "Plans" && <Plans goals={goals} plans={plans} run={run} reload={load} />}
         {page === "Assistant" && <Chat />}
       </main>
     </div>
